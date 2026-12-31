@@ -1,0 +1,46 @@
+{{define "error"}}<div class="alert" role="alert"><pre>{{.Error}}</pre>
+{{if .CanLogin}}<form hx-post="/aws-login" hx-target="closest .alert" hx-swap="outerHTML" hx-disabled-elt="find button">
+  <input type="hidden" name="profile" value="{{.Profile.Name}}">
+  <button>Zaloguj profil {{.Profile.Name}}</button> <span class="muted">Logowanie otworzy się w przeglądarce.</span>
+</form>{{end}}</div>{{end}}
+
+{{define "status"}}<span class="status {{statusClass .}}">{{or . "brak"}}</span>{{end}}
+
+{{define "instances"}}{{if .Warning}}<p class="muted">{{.Warning}}</p>{{end}}
+{{if .Data}}<table>
+<thead><tr><th>Nazwa</th><th>ID</th><th>Status</th><th>System</th><th>IP</th><th></th></tr></thead>
+<tbody>{{range .Data}}<tr>
+  <td>{{or .Name "–"}}</td><td><code>{{.ID}}</code></td><td>{{template "status" .Ping}}</td><td>{{.Platform}}</td><td>{{.IP}}</td>
+  <td>{{if .Online}}<a href="/tunnels?{{$.Query}}&amp;target={{.ID}}">Tunel</a>{{end}}</td>
+</tr>{{end}}</tbody></table>
+{{else}}<p class="muted">Brak instancji zarządzanych przez SSM w {{.Scope.Region}}.</p>{{end}}{{end}}
+
+{{define "pipelines"}}{{if .Data}}<table>
+<thead><tr><th>Nazwa</th><th>Ostatnie uruchomienie</th><th>Start</th></tr></thead>
+<tbody>{{range .Data}}<tr>
+  <td><a href="/pipelines?{{$.Query}}&amp;name={{.Name}}">{{.Name}}</a></td>
+  <td>{{if .Err}}<span class="muted">{{.Err}}</span>{{else}}{{template "status" .Status}}{{end}}</td><td>{{when .Started}}</td>
+</tr>{{end}}</tbody></table>
+{{else}}<p class="muted">Brak pipeline'ów w {{.Scope.Region}}.</p>{{end}}{{end}}
+
+{{define "pipeline"}}<div class="stages">{{range .Data}}<section>
+<h2>{{.Name}} {{template "status" .Status}}</h2>
+{{range .Actions}}<div class="action">
+  <div>{{.Name}} {{template "status" .Status}}</div>
+  <div class="muted">{{when .Changed}}{{if .URL}} · <a href="{{.URL}}" target="_blank" rel="noopener noreferrer">szczegóły w AWS</a>{{end}}</div>
+  {{if .Summary}}<div>{{.Summary}}</div>{{end}}{{if .Error}}<pre>{{.Error}}</pre>{{end}}
+</div>{{end}}</section>{{end}}</div>{{end}}
+
+{{define "tunnels"}}{{if .Data}}<table>
+<thead><tr><th>Adres lokalny</th><th>Cel</th><th>Profil</th><th>Status</th><th></th></tr></thead>
+<tbody>{{range .Data}}<tr>
+  <td><code>127.0.0.1:{{.LocalPort}}</code></td>
+  <td><code>{{if .Host}}{{.Host}}:{{.RemotePort}}</code> przez <code>{{.Target}}{{else}}{{.Target}}:{{.RemotePort}}{{end}}</code></td>
+  <td>{{.Profile}} / {{.Region}}</td>
+  <td>{{template "status" (print .State)}}{{if not .Active}}<pre>{{.Output}}</pre>{{end}}</td>
+  <td><button hx-post="/tunnels/{{.ID}}/remove" hx-target="#tunnels" hx-disabled-elt="this">{{if .Active}}Zatrzymaj{{else}}Usuń{{end}}</button></td>
+</tr>{{end}}</tbody></table>
+{{else}}<p class="muted">Brak tuneli.</p>{{end}}{{end}}
+
+{{define "tunnel-result"}}{{if .Error}}<div class="alert" role="alert">{{.Error}}</div>{{end}}
+<div id="tunnels" hx-swap-oob="innerHTML">{{template "tunnels" .}}</div>{{end}}
