@@ -1,0 +1,29 @@
+:root { color-scheme: light dark; --line: light-dark(#d9dde3, #363c45); --muted: light-dark(#5c6570, #a0a8b3);
+  --panel: light-dark(#f5f6f8, #1d2126); --link: light-dark(#1f5fbf, #82b1ff);
+  --ok: light-dark(#17713a, #6fd394); --bad: light-dark(#b3261e, #ff9a92); --busy: light-dark(#8a5a00, #f0c05a); }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: light-dark(#fff, #15181c); color: light-dark(#1b1f24, #e6e9ed); }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+nav { display: flex; gap: 16px; flex: 1; }
+nav a[aria-current] { color: inherit; font-weight: 600; text-decoration: none; }
+main { padding: 20px; max-width: 1200px; margin: auto; }
+h1 { font-size: 22px; margin: 0 0 16px; } h2 { font-size: 16px; margin: 0 0 10px; }
+a { color: var(--link); }
+input, select, button { font: inherit; padding: 5px 9px; border: 1px solid var(--line); border-radius: 5px; background: light-dark(#fff, #252a31); color: inherit; }
+button { cursor: pointer; } button:disabled { opacity: .5; cursor: wait; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+#scope { display: flex; flex-wrap: wrap; gap: 10px; }
+.tunnel { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 20px; }
+.tunnel label { display: grid; gap: 3px; } .tunnel input[type=number] { width: 110px; }
+table { width: 100%; border-collapse: collapse; } main { overflow-x: auto; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; }
+code, pre { font: 13px/1.4 ui-monospace, Consolas, monospace; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
+.muted { color: var(--muted); }
+.status { font-size: 13px; font-weight: 600; color: var(--muted); }
+.status.ok { color: var(--ok); } .status.bad { color: var(--bad); } .status.busy { color: var(--busy); }
+.alert { border: 1px solid var(--bad); border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; }
+.stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.stages section { border: 1px solid var(--line); border-radius: 6px; padding: 14px; }
+.action + .action { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }

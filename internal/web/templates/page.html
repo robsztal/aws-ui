@@ -1,0 +1,59 @@
+{{define "page"}}<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"historyCacheSize":0}'>
+<title>aws-ui</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <strong>aws-ui</strong>
+  <nav>
+    <a href="/instances?{{.Query}}"{{if eq .Tab "instances"}} aria-current="page"{{end}}>Instancje</a>
+    <a href="/tunnels?{{.Query}}"{{if eq .Tab "tunnels"}} aria-current="page"{{end}}>Tunele</a>
+    <a href="/pipelines?{{.Query}}"{{if eq .Tab "pipelines"}} aria-current="page"{{end}}>Pipeline'y</a>
+  </nav>
+  <form id="scope" method="get" action="/{{.Tab}}">
+    <label>Profil
+      <select name="profile">{{range .Profiles}}<option{{if eq .Name $.Profile.Name}} selected{{end}}>{{.Name}}</option>{{end}}</select>
+    </label>
+    <label>Region
+      <input name="region" value="{{.Region}}" placeholder="{{or .Profile.Region "np. eu-central-1"}}" size="14" spellcheck="false">
+    </label>
+    <button>Zmień</button>
+  </form>
+</header>
+<main>
+{{if .Error}}{{template "error" .}}
+{{else if eq .Tab "instances"}}
+  <h1>Instancje SSM</h1>
+  <div hx-get="/fragments/instances?{{.Query}}" hx-trigger="load"><p class="muted">Wczytywanie…</p></div>
+{{else if eq .Tab "tunnels"}}
+  <h1>Tunele</h1>
+  <form class="tunnel" hx-post="/tunnels" hx-target="#tunnel-result" hx-disabled-elt="find button">
+    <input type="hidden" name="profile" value="{{.Profile.Name}}">
+    <input type="hidden" name="region" value="{{.Region}}">
+    <label>Instancja <input name="target" value="{{.Target}}" placeholder="i-0123456789abcdef0" required spellcheck="false"></label>
+    <label>Host docelowy <input name="host" placeholder="puste = sama instancja" spellcheck="false"></label>
+    <label>Port zdalny <input name="remote_port" type="number" min="1" max="65535" required></label>
+    <label>Port lokalny <input name="local_port" type="number" min="1" max="65535" placeholder="dowolny"></label>
+    <button>Uruchom tunel</button>
+  </form>
+  <div id="tunnel-result"></div>
+  <div id="tunnels" hx-get="/fragments/tunnels" hx-trigger="load, every 2s" hx-sync="this:drop"></div>
+{{else if .Name}}
+  <p><a href="/pipelines?{{.Query}}">← Wszystkie pipeline'y</a></p>
+  <h1>{{.Name}}</h1>
+  <div hx-get="/fragments/pipeline?{{.Query}}&amp;name={{urlquery .Name}}" hx-trigger="load, every 10s" hx-sync="this:drop"><p class="muted">Wczytywanie…</p></div>
+{{else}}
+  <h1>Pipeline'y</h1>
+  <div hx-get="/fragments/pipelines?{{.Query}}" hx-trigger="load, every 30s" hx-sync="this:drop"><p class="muted">Wczytywanie…</p></div>
+{{end}}
+</main>
+</body>
+</html>{{end}}
